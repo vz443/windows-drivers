@@ -1,0 +1,62 @@
+;
+; main.inf
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System ; TODO: specify appropriate Class
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318} ; TODO: specify appropriate ClassGuid
+Provider    = %ManufacturerName%
+CatalogFile = main.cat
+DriverVer   = 12/18/1999,0.0.0.0; TODO: set DriverVer in stampinf property pages
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+main.sys  = 1,,
+
+;*****************************************
+; Install Section
+;*****************************************
+
+[Manufacturer]
+%ManufacturerName% = Standard,NT$ARCH$.10.0...16299 ; %13% support introduced in build 16299
+
+[Standard.NT$ARCH$.10.0...16299]
+%main.DeviceDesc% = main_Device, Root\main ; TODO: edit hw-id
+
+[main_Device.NT]
+CopyFiles = File_Copy
+
+[File_Copy]
+main.sys
+
+;-------------- Service installation
+[main_Device.NT.Services]
+AddService = main,%SPSVCINST_ASSOCSERVICE%, main_Service_Inst
+
+; -------------- main driver install sections
+[main_Service_Inst]
+DisplayName    = %main.SVCDESC%
+ServiceType    = 1               ; SERVICE_KERNEL_DRIVER
+StartType      = 3               ; SERVICE_DEMAND_START
+ErrorControl   = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %13%\main.sys
+
+[main_Device.NT.Wdf]
+KmdfService = main, main_wdfsect
+
+[main_wdfsect]
+KmdfLibraryVersion = $KMDFVERSION$
+
+[Strings]
+SPSVCINST_ASSOCSERVICE = 0x00000002
+ManufacturerName = "small balls software foundation" ;TODO: Replace with your manufacturer name
+DiskName = "main Installation Disk"
+main.DeviceDesc = "main Device"
+main.SVCDESC = "main Service"
